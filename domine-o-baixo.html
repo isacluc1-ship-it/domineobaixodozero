@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domine o Baixo — Do Zero ao Avançado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --dark: #111111;
+    --card: #161616;
+    --border: #222222;
+    --yellow: #FFD000;
+    --yellow-dim: #c9a400;
+    --yellow-glow: rgba(255, 208, 0, 0.15);
+    --white: #F5F0E8;
+    --muted: #888888;
+    --whatsapp: #25D366;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 24px 80px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 700px;
+    height: 700px;
+    background: radial-gradient(circle, rgba(255,208,0,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    animation: fadeDown 0.6s 0.1s ease both;
+    opacity: 0;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 14vw, 10rem);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
+    color: var(--white);
+    position: relative;
+    animation: fadeUp 0.8s 0.2s ease both;
+    opacity: 0;
+  }
+
+  .hero-title span {
+    color: var(--yellow);
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--muted);
+    max-width: 540px;
+    margin: 24px auto 0;
+    animation: fadeUp 0.8s 0.4s ease both;
+    opacity: 0;
+  }
+
+  .hero-sub strong { color: var(--white); }
+
+  .hero-cta {
+    margin-top: 48px;
+    animation: fadeUp 0.8s 0.6s ease both;
+    opacity: 0;
+  }
+
+  /* ─── BASS ICON ─── */
+  .bass-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 24px;
+    animation: fadeDown 0.8s ease both;
+    filter: drop-shadow(0 0 20px rgba(255,208,0,0.5));
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--yellow);
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 18px 40px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 40px rgba(255,208,0,0.3);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 50px rgba(255,208,0,0.5);
+  }
+
+  .btn-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--whatsapp);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    text-decoration: none;
+    padding: 20px 44px;
+    border-radius: 4px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 0 40px rgba(37,211,102,0.3);
+  }
+
+  .btn-whatsapp:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 50px rgba(37,211,102,0.5);
+  }
+
+  .btn-whatsapp svg { flex-shrink: 0; }
+
+  /* ─── URGENCY STRIP ─── */
+  .urgency-strip {
+    background: var(--yellow);
+    color: var(--black);
+    text-align: center;
+    padding: 14px 24px;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .urgency-strip-inner {
+    display: inline-flex;
+    gap: 60px;
+    animation: ticker 20s linear infinite;
+    white-space: nowrap;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ─── SECTION BASE ─── */
+  section {
+    position: relative;
+    padding: 80px 24px;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--yellow);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 7vw, 4.5rem);
+    line-height: 1;
+    color: var(--white);
+    margin-bottom: 48px;
+  }
+
+  /* ─── BENEFITS ─── */
+  .benefits-section { background: var(--dark); }
+
+  .benefits-grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .benefit-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--yellow);
+    padding: 28px 32px;
+    border-radius: 4px;
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .benefit-card:hover {
+    transform: translateX(6px);
+    border-left-color: var(--yellow-dim);
+  }
+
+  .benefit-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem;
+    line-height: 1;
+    color: var(--yellow);
+    opacity: 0.25;
+    flex-shrink: 0;
+    min-width: 56px;
+  }
+
+  .benefit-body h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+
+  .benefit-body p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* ─── FOR WHO ─── */
+  .forwho-section {
+    background: var(--black);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .forwho-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 0;
+  }
+
+  .forwho-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px 20px;
+    text-align: center;
+    transition: background 0.2s;
+  }
+
+  .forwho-item:hover { background: #1c1c1c; }
+
+  .forwho-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .forwho-item p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* ─── TESTIMONIALS ─── */
+  .testimonials-section { background: var(--dark); }
+
+  .testimonials-grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .testimonial-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .testimonial-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px;
+    right: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8rem;
+    color: var(--yellow);
+    opacity: 0.07;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .stars {
+    color: var(--yellow);
+    font-size: 1rem;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+
+  .testimonial-text {
+    font-size: 1rem;
+    color: #ccc;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    font-style: italic;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--yellow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--white);
+  }
+
+  .author-city {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ─── CTA SECTION ─── */
+  .cta-section {
+    background: var(--black);
+    text-align: center;
+    padding: 100px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,208,0,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-urgency {
+    display: inline-block;
+    background: rgba(255,208,0,0.1);
+    border: 1px solid rgba(255,208,0,0.3);
+    color: var(--yellow);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    border-radius: 2px;
+    margin-bottom: 32px;
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    line-height: 0.95;
+    margin-bottom: 20px;
+  }
+
+  .cta-title em {
+    color: var(--yellow);
+    font-style: normal;
+  }
+
+  .cta-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 480px;
+    margin: 0 auto 48px;
+  }
+
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 30px rgba(37,211,102,0.3); }
+    50% { box-shadow: 0 0 60px rgba(37,211,102,0.6); }
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: #050505;
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    color: var(--yellow);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .footer-insta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    margin-top: 8px;
+    transition: color 0.2s;
+  }
+
+  .footer-insta:hover { color: var(--yellow); }
+
+  .footer-copy {
+    margin-top: 24px;
+    font-size: 0.75rem;
+    color: #444;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (min-width: 640px) {
+    .testimonials-grid { grid-template-columns: 1fr 1fr; }
+    .testimonials-grid .testimonial-card:last-child {
+      grid-column: 1 / -1;
+      max-width: 480px;
+      margin: 0 auto;
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .benefits-grid { grid-template-columns: 1fr 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .testimonials-grid .testimonial-card:last-child {
+      grid-column: auto;
+      max-width: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── URGENCY TICKER ─── -->
+<div class="urgency-strip">
+  <div class="urgency-strip-inner">
+    <span>🔥 Vagas limitadas — garanta a sua agora</span>
+    <span>⚡ Oferta especial por tempo limitado</span>
+    <span>🎸 + de 500 alunos transformando sua música</span>
+    <span>🔥 Vagas limitadas — garanta a sua agora</span>
+    <span>⚡ Oferta especial por tempo limitado</span>
+    <span>🎸 + de 500 alunos transformando sua música</span>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="badge">🎸 Curso Completo de Contrabaixo</div>
+
+  <svg class="bass-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="28" cy="55" rx="18" ry="14" fill="#FFD000" opacity="0.15"/>
+    <ellipse cx="28" cy="55" rx="14" ry="10" fill="#FFD000" opacity="0.3"/>
+    <rect x="39" y="12" width="6" height="45" rx="3" fill="#FFD000"/>
+    <rect x="38" y="8" width="18" height="8" rx="2" fill="#FFD000" opacity="0.8"/>
+    <rect x="40" y="4" width="14" height="5" rx="2" fill="#FFD000" opacity="0.6"/>
+    <circle cx="28" cy="55" r="6" fill="#FFD000"/>
+    <circle cx="28" cy="55" r="3" fill="#080808"/>
+    <line x1="42" y1="16" x2="42" y2="52" stroke="#080808" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <line x1="45" y1="16" x2="45" y2="52" stroke="#080808" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <line x1="48" y1="16" x2="48" y2="52" stroke="#080808" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <line x1="51" y1="16" x2="51" y2="52" stroke="#080808" stroke-width="1.5" stroke-dasharray="3 4"/>
+  </svg>
+
+  <p class="hero-eyebrow">A método definitivo para contrabaixistas</p>
+
+  <h1 class="hero-title">
+    Domine<br>
+    <span>o Baixo</span>
+    do Zero ao<br>Avançado
+  </h1>
+
+  <p class="hero-sub">
+    Aprenda contrabaixo do jeito certo — com <strong>técnica real, teoria aplicada</strong> e a confiança de tocar qualquer ritmo, em qualquer banda.
+  </p>
+
+  <div class="hero-cta">
+    <a href="https://wa.me/5567984467322?text=Quero+garantir+minha+vaga+no+curso+Domine+o+Baixo!" class="btn-primary" target="_blank" rel="noopener">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.138.564 4.14 1.545 5.877L.057 23.943l6.222-1.63A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.65-.502-5.167-1.38l-.371-.219-3.692.969.985-3.602-.24-.384A9.947 9.947 0 012 12C2 6.486 6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg>
+      Quero começar agora
+    </a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── BENEFITS ─── -->
+<section class="benefits-section">
+  <div class="container">
+    <p class="section-label reveal">O que você vai aprender</p>
+    <h2 class="section-title reveal">5 Pilares do<br>Método</h2>
+
+    <div class="benefits-grid">
+
+      <div class="benefit-card reveal">
+        <div class="benefit-num">01</div>
+        <div class="benefit-body">
+          <h3>Fundamentos Sólidos do Zero</h3>
+          <p>Aprenda postura, afinação, técnica de mão direita e esquerda desde o início — sem vícios, do jeito certo.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card reveal">
+        <div class="benefit-num">02</div>
+        <div class="benefit-body">
+          <h3>Teoria Musical Aplicada ao Baixo</h3>
+          <p>Escalas, modos, cifras e harmonia na prática. Você vai entender o que está tocando e por quê funciona.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card reveal">
+        <div class="benefit-num">03</div>
+        <div class="benefit-body">
+          <h3>Grooves e Ritmos do Jeito Certo</h3>
+          <p>Samba, funk, rock, pop e muito mais. Desenvolvendo seu groove e seu senso rítmico para qualquer estilo.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card reveal">
+        <div class="benefit-num">04</div>
+        <div class="benefit-body">
+          <h3>Improvisação e Criatividade</h3>
+          <p>Crie suas próprias linhas de baixo, improvise sobre qualquer acorde e desenvolva seu som único.</p>
+        </div>
+      </div>
+
+      <div class="benefit-card reveal" style="grid-column: 1 / -1;">
+        <div class="benefit-num">05</div>
+        <div class="benefit-body">
+          <h3>Repertório Real com Músicas Completas</h3>
+          <p>Toque músicas inteiras desde as primeiras aulas. Porque a melhor forma de aprender é tocando o que você ama — com base técnica de verdade.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── FOR WHO ─── -->
+<section class="forwho-section">
+  <div class="container">
+    <p class="section-label reveal">Para quem é</p>
+    <h2 class="section-title reveal">Este Curso<br>é Para Você?</h2>
+    <div class="forwho-grid reveal">
+      <div class="forwho-item">
+        <span class="forwho-icon">🌱</span>
+        <p>Nunca tocou um instrumento antes</p>
+      </div>
+      <div class="forwho-item">
+        <span class="forwho-icon">🎸</span>
+        <p>Toca há um tempo mas sem método</p>
+      </div>
+      <div class="forwho-item">
+        <span class="forwho-icon">🎵</span>
+        <p>Quer entrar em uma banda</p>
+      </div>
+      <div class="forwho-item">
+        <span class="forwho-icon">📈</span>
+        <p>Quer evoluir de vez no baixo</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="testimonials-section">
+  <div class="container">
+    <p class="section-label reveal">Depoimentos</p>
+    <h2 class="section-title reveal">O que dizem<br>nossos alunos</h2>
+
+    <div class="testimonials-grid">
+
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">
+          "Eu não sabia nem como segurar o baixo. Em 3 semanas de curso já estava tocando minha primeira música completa. A didática é incrível, sem enrolação. Me arrependo de não ter começado antes."
+        </p>
+        <div class="testimonial-author">
+          <div class="avatar">R</div>
+          <div>
+            <div class="author-name">Rafael Mendes</div>
+            <div class="author-city">Campo Grande, MS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">
+          "Tocava baixo há 2 anos sem entender teoria nenhuma. Com o módulo de harmonia do curso, tudo fez sentido de vez. Agora crio minhas próprias linhas e toco numa banda. Melhor investimento que fiz."
+        </p>
+        <div class="testimonial-author">
+          <div class="avatar">C</div>
+          <div>
+            <div class="author-name">Carla Souza</div>
+            <div class="author-city">São Paulo, SP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">
+          "Testei vários cursos online antes e nenhum chegava perto desse. É direto ao ponto, com exemplos reais e músicas que eu realmente queria tocar. Em 2 meses evoluí mais do que em 1 ano sozinho."
+        </p>
+        <div class="testimonial-author">
+          <div class="avatar">L</div>
+          <div>
+            <div class="author-name">Lucas Ferreira</div>
+            <div class="author-city">Curitiba, PR</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ─── CTA ─── -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-urgency reveal">⚡ Últimas vagas disponíveis</div>
+    <h2 class="cta-title reveal">
+      Sua jornada<br>começa <em>agora</em>
+    </h2>
+    <p class="cta-sub reveal">
+      Não perca mais tempo tentando aprender sozinho. Dê o primeiro passo com um método que realmente funciona.
+    </p>
+    <div class="reveal">
+      <a
+        href="https://wa.me/5567984467322?text=Ol%C3%A1!+Quero+garantir+minha+vaga+no+curso+%22Domine+o+Baixo+do+Zero+ao+Avan%C3%A7ado%22+antes+que+encerre!"
+        class="btn-whatsapp pulse"
+        target="_blank"
+        rel="noopener"
+      >
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.138.564 4.14 1.545 5.877L.057 23.943l6.222-1.63A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.65-.502-5.167-1.38l-.371-.219-3.692.969.985-3.602-.24-.384A9.947 9.947 0 012 12C2 6.486 6.486 2 12 2s10 4.486 10 10-4.486 10-10 10z"/></svg>
+        Garantir minha vaga pelo WhatsApp
+      </a>
+      <p style="margin-top:16px; font-size:0.8rem; color:var(--muted); font-family:'Space Mono',monospace;">
+        Resposta em menos de 1h · Sem compromisso
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-logo">Domine o Baixo</div>
+  <p style="color:var(--muted); font-size:0.9rem;">Por <strong style="color:var(--white)">Isaac Leigue</strong></p>
+  <a href="https://instagram.com/isaacleigue" class="footer-insta" target="_blank" rel="noopener">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+    @isaacleigue
+  </a>
+  <p class="footer-copy">© 2026 Domine o Baixo · Isaac Leigue — Todos os direitos reservados</p>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
